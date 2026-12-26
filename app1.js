@@ -5,7 +5,7 @@
    Daten liegen lokal im Browser (localStorage). Sicherung per Export.
    ===================================================================== */
 
-const VERSION = '1.2 · 26.12.2026';   // bei jedem Update zusammen mit CACHE in sw.js erhöhen
+const VERSION = '1.3 · 26.12.2026';   // bei jedem Update zusammen mit CACHE in sw.js erhöhen
 const SPEICHER = 'bsm.songs.v1';
 const EINST = 'bsm.einst.v1';
 const LEADSHEET_SPEICHER = 'bla.songs.v1';   // Songs der Leadsheet-App (gleiche Adresse slowfox089.github.io)
@@ -631,12 +631,12 @@ function linksHTML(s, ed, W) {
 function einpassen(K, s) {
   if (!K) return;
   const box = K.querySelector('.k-links'), inn = K.querySelector('.k-innen');
-  // Bei mehreren Spalten stehen die Teil-Namen über dem Teil statt links daneben – das spart Breite
+  // Die Teil-Namen stehen über dem Teil statt links daneben – das spart Breite
   const fuss = fussHTML(s), GAP = 22, MAX = 1150, BH = box.clientWidth, HH = box.clientHeight;
-  const rand = sp => sp > 1 ? 8 : 140;                       // Breite neben den vier Takten (Name, Wdh.-Spalte)
+  const rand = () => 8;                                       // Breite neben den vier Takten
   const rhythmusW = (BW, sp) => Math.max(96, (BW - rand(sp)) / 4 * 32 / 33);   // Rhythmus-Höhe bleibt ca. 33 px
   const setze = (sp, BW) => {
-    inn.classList.toggle('namen-oben', sp > 1);
+    inn.classList.add('namen-oben');
     inn.innerHTML = linksHTML(s, false, rhythmusW(BW, sp)) + fuss; inn.style.columnCount = sp;
     inn.style.width = (sp * BW + (sp - 1) * GAP) + 'px'; inn.style.transform = '';
   };
@@ -648,7 +648,7 @@ function einpassen(K, s) {
     let BW = (BH / sc - (sp - 1) * GAP) / sp;
     if (BW < MIN) { BW = MIN; sc = Math.min(sc, BH / (sp * MIN + (sp - 1) * GAP)); }
     BW = Math.min(BW, MAX);
-    if (!best || sc > best.sc * 1.15) best = { sp, BW, sc };   // mehr Spalten nur, wenn es deutlich größer wird
+    if (!best || sc > best.sc * 1.25) best = { sp, BW, sc };   // mehr Spalten nur, wenn es deutlich größer wird
   }
   setze(best.sp, best.BW);
   let sc = Math.min(best.sc, HH / inn.scrollHeight, BH / inn.offsetWidth);
