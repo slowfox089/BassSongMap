@@ -5,7 +5,7 @@
    Daten liegen lokal im Browser (localStorage). Sicherung per Export.
    ===================================================================== */
 
-const VERSION = '1.0 · 26.12.2026';   // bei jedem Update zusammen mit CACHE in sw.js erhöhen
+const VERSION = '1.1 · 26.12.2026';   // bei jedem Update zusammen mit CACHE in sw.js erhöhen
 const SPEICHER = 'bsm.songs.v1';
 const EINST = 'bsm.einst.v1';
 const LEADSHEET_SPEICHER = 'bla.songs.v1';   // Songs der Leadsheet-App (gleiche Adresse slowfox089.github.io)
@@ -595,7 +595,7 @@ function karteHTML(s, ed, hoehe) {
     const innen = innereWdh(s, a.teil);
     return `<div class="kachel ${p.typ}${ed && abAuswahl === k ? ' gewaehlt' : ''}" data-ab="${k}"><span class="nr">${k + 1}</span><span class="n">${esc(teilName(s, a.teil))}${innen ? `<small>${esc(innen)}</small>` : ''}</span>${a.wdh ? `<span class="w">${esc(a.wdh)}</span>` : ''}</div>`;
   }).join('') || `<div style="color:#888;font-size:13px">Noch leer</div>`;
-  const kopf = `<div class="k-kopf" ${ed ? 'data-b="songdaten" style="cursor:pointer"' : ''}><b>${esc(s.titel || 'Ohne Titel')}</b><span>${esc([s.interpret, s.tonart ? 'Tonart: ' + s.tonart : '', (s.taktZ || 4) + '/' + (s.taktN || 4), s.bpm ? 'ca. ' + s.bpm + ' BPM' : ''].filter(Boolean).join('  |  '))}</span></div>`;
+  const kopf = `<div class="k-kopf" ${ed ? 'data-b="songdaten" style="cursor:pointer"' : ''}><div class="k-titel"><b>${esc(s.titel || 'Ohne Titel')}</b>${s.untertitel ? `<span class="preset">${esc(s.untertitel)}</span>` : ''}</div><span>${esc([s.interpret, s.tonart ? 'Tonart: ' + s.tonart : '', (s.taktZ || 4) + '/' + (s.taktN || 4), s.bpm ? 'ca. ' + s.bpm + ' BPM' : ''].filter(Boolean).join('  |  '))}</span></div>`;
   let werkzeug = '';
   if (ed) {
     const i = abAuswahl, sel = i != null && s.ablauf[i];
