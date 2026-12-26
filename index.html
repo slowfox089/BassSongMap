@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SongMap">
+<meta name="theme-color" content="#1F6F5C">
+<title>Bass SongMap</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  /* ===== Seitenformat: A4, druckfertig ===== */
+  @page { size: A4; margin: 14mm; }
+
+  /* ===== Farben der Song-Teile ===== */
+  :root {
+    --intro:  #E8EEF7;
+    --strophe:#EAF5EA;
+    --refrain:#FCEBD9;
+    --zwisch: #F2F2F2;
+    --bridge: #F3E6F5;
+    --solo:   #FFF6D6;
+    --outro:  #E8EEF7;
+    --rahmen: #999999;
+    --wdh:    #B03A2E;
+    --grau:   #555555;
+    --akzent: #2B4C7E;
+    --auswahl:#1E6FD9;
+    /* Platz für die iPad-Fensterknöpfe (●●●) oben links */
+    --fk-links: 96px;
+    --fk-oben: 40px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: #fff; }
+  body {
+    font-family: Helvetica, Arial, sans-serif;
+    color: #000;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    -webkit-text-size-adjust: 100%;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .hidden { display: none !important; }
+
+  /* ===== Obere Leiste ===== */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    padding: 8px 10px; padding-top: calc(8px + env(safe-area-inset-top)); padding-left: calc(10px + var(--fk-links));
+    background: #f7f7f7; border-bottom: 1px solid #ddd;
+  }
+  .topbar .titel { font-weight: bold; font-size: 17px; flex: 1; min-width: 80px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .btn {
+    min-height: 40px; min-width: 40px; padding: 6px 12px;
+    border: 1px solid #c8c8c8; border-radius: 9px; background: #fff; font-size: 15px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .btn:active { background: #e6eefb; }
+  .btn.primaer { background: var(--akzent); border-color: var(--akzent); color: #fff; }
+  .btn.an { background: #DCE8FA; border-color: var(--auswahl); color: #0B3F8A; }
+  .btn.gefahr { color: #B03A2E; }
+  .btn:disabled { opacity: .4; }
+
+  /* ===== Song-Liste ===== */
+  .liste { max-width: 760px; margin: 0 auto; padding: 14px; }
+  .liste .aktionen { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .liste input[type=search] { width: 100%; font-size: 16px; padding: 10px; border: 1px solid #ccc; border-radius: 9px; margin-bottom: 10px; }
+  .song-item { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #e3e3e3; padding: 6px 0; }
+  .song-item .st { flex: 1; padding: 8px 4px; cursor: pointer; }
+  .song-item .st b { font-size: 17px; }
+  .song-item .st small { display: block; color: var(--grau); margin-top: 2px; }
+  .version { text-align: center; color: #999; font-size: 12px; margin: 30px 0 10px; }
+  .leer-hinweis { color: var(--grau); padding: 30px 6px; text-align: center; line-height: 1.5; }
+
+  /* ===== Blatt ===== */
+  .blatt { max-width: 182mm; margin: 0 auto; padding: 10mm 4mm; }
+  .blatt > header {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 10px;
+    border-bottom: 1px solid #000; padding-bottom: 6px; margin-bottom: 14px;
+  }
+  h1 { font-size: 20pt; margin: 0 0 4px; }
+  .untertitel { font-size: 10.5pt; }
+  .eckdaten { text-align: right; }
+  .eckdaten b { font-size: 10.5pt; }
+  .eckdaten small { display: block; font-size: 8.5pt; margin-top: 4px; }
+
+  .teil { display: flex; margin-bottom: 7px; break-inside: avoid; page-break-inside: avoid; }
+  .name { width: 100px; flex: none; margin-right: 6px; font-weight: bold; font-size: 9pt; padding-top: 5px; }
+  .name em { display: block; font-weight: normal; font-size: 7.5pt; color: var(--grau); margin-top: 3px; line-height: 1.2; }
+  .name em.rot { color: #B03A2E; }
+  .raster { flex: 1; min-width: 0; }
+
+  .zeile { display: flex; border-left: 2px solid #000; border-right: 2px solid #000; position: relative; }
+  .takt {
+    flex: 1; width: 25%; min-width: 0;
+    border: 1px solid var(--rahmen); margin: 0 0 -1px -1px;
+    background: var(--farbe);
+  }
+  .akkord { height: 18px; line-height: 18px; text-align: center; font-weight: bold; font-size: 13pt; white-space: nowrap; overflow: hidden; }
+  .rhythmus { border-top: 1px dashed var(--rahmen); background: #fff; }
+  .rsvg { display: block; width: 100%; height: auto; }
+  .takt.leer, .takt.fueller { background: none; border-color: transparent; }
+  .takt.leer { min-height: 44px; }
+  .takt.ueber { outline: 2px solid #B03A2E; outline-offset: -2px; }
+
+  /* Wiederholungszeichen */
+  .wdh-klammer .z-erste::before,
+  .wdh-klammer .z-letzte::after {
+    content: ":"; position: absolute; top: 0; line-height: 18px;
+    font-weight: bold; font-size: 14pt; z-index: 1;
+  }
+  .wdh-klammer .zeile::before { left: 4px; }
+  .wdh-klammer .zeile::after  { right: 4px; }
+  .wdh-klammer .z-erste .takt:first-of-type .akkord { padding-left: 10px; }
+  .wdh-klammer .z-letzte .takt:last-child .akkord { padding-right: 10px; }
+  .wdh { width: 32px; flex: none; margin-left: 6px; }
+  /* Wiederholungsangabe (2x) steht immer auf Höhe der letzten Zeile = beim schließenden Wiederholungszeichen */
+  .wdh-mark { position: absolute; left: 100%; top: 0; margin-left: 8px; padding-top: 2px; white-space: nowrap; font-weight: bold; font-size: 13pt; color: var(--wdh); }
+
+  .intro   { --farbe: var(--intro); }
+  .strophe { --farbe: var(--strophe); }
+  .refrain { --farbe: var(--refrain); }
+  .zwisch  { --farbe: var(--zwisch); }
+  .bridge  { --farbe: var(--bridge); }
+  .solo    { --farbe: var(--solo); }
+  .outro   { --farbe: var(--outro); }
+  .fortsetzung { margin-top: -6px; }
+
+  .blatt > footer { border-top: 1px solid #000; margin-top: 6px; padding-top: 8px; font-size: 9pt; }
+  .blatt > footer p { margin: 0 0 5px; }
+
+  /* ===== Bearbeiten-Modus ===== */
+  .bearbeiten .takt:not(.fueller) { cursor: pointer; }
+  .bearbeiten .takt.leer { border: 1px dashed #bbb; }
+  .bearbeiten .takt.leer::after { content: "Platzhalter"; display: block; text-align: center; font-size: 8pt; color: #aaa; padding: 12px 0; }
+  .takt.gewaehlt { outline: 3px solid var(--auswahl); outline-offset: -2px; position: relative; z-index: 2; }
+  .teil-werkzeug { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px; }
+  .teil-werkzeug .btn { min-height: 32px; min-width: 32px; padding: 2px 6px; font-size: 13px; border-radius: 7px; }
+  .takt-plus { display: flex; gap: 6px; margin: 4px 0 2px; }
+  .takt-plus .btn { min-height: 32px; font-size: 13px; padding: 2px 10px; }
+  .teil-plus { margin: 14px 0; display: flex; gap: 8px; flex-wrap: wrap; }
+  .bearbeiten .name { width: 112px; }
+  .klickbar { cursor: pointer; }
+  .bearbeiten .blatt > header { cursor: pointer; }
+
+  /* ===== Takt-Editor (unten) ===== */
+  .editor {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    background: #fbfbfb; border-top: 2px solid var(--akzent);
+    box-shadow: 0 -6px 20px rgba(0,0,0,.12);
+    max-height: 62vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 8px 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  .ed-kopf { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .ed-kopf .ed-titel { flex: 1; font-weight: bold; text-align: center; font-size: 15px; }
+  .ed-zeile { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+  .ed-zeile > .lbl { width: 74px; flex: none; font-size: 12px; color: var(--grau); }
+  .ed-zeile input[type=text] { font-size: 18px; padding: 6px 8px; width: 140px; border: 1px solid #bbb; border-radius: 8px; font-weight: bold; }
+  .chip { min-height: 36px; padding: 4px 10px; border: 1px solid #ccc; border-radius: 18px; background: #fff; font-weight: bold; font-size: 14px; }
+  .ed-vorschau { background: #fff; border: 1px solid var(--rahmen); border-radius: 6px; max-width: 760px; margin: 4px auto; }
+  .ed-vorschau .rsvg { touch-action: manipulation; }
+  .ed-status { text-align: center; font-size: 13px; margin: 2px 0 4px; }
+  .ed-status.ok { color: #2E7D32; } .ed-status.frei { color: var(--grau); } .ed-status.zuviel { color: #B03A2E; font-weight: bold; }
+  .seg { display: inline-flex; border: 1px solid var(--akzent); border-radius: 9px; overflow: hidden; }
+  .seg button { border: 0; background: #fff; padding: 6px 10px; min-height: 36px; font-size: 13px; }
+  .seg button.an { background: var(--akzent); color: #fff; }
+  .wert { min-width: 46px; min-height: 50px; padding: 2px; }
+  .wert svg { width: 22px; height: 36px; }
+  .ton { min-width: 44px; font-weight: bold; font-size: 16px; }
+  .rsvg .hit { fill: transparent; }
+  .rsvg .selr { fill: rgba(30,111,217,.18); }
+
+  /* ===== Dialog ===== */
+  .dlg-hg { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 50; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 30px 10px; }
+  .dlg { background: #fff; border-radius: 14px; padding: 16px; width: 100%; max-width: 460px; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+  .dlg h3 { margin: 0 0 12px; }
+  .dlg label { display: block; font-size: 13px; color: var(--grau); margin: 10px 0 3px; }
+  .dlg input[type=text], .dlg input[type=number], .dlg select, .dlg textarea { width: 100%; font-size: 16px; padding: 8px; border: 1px solid #bbb; border-radius: 8px; font-family: inherit; }
+  .dlg textarea { min-height: 70px; }
+  .dlg .cb { display: flex; align-items: center; gap: 8px; color: #000; font-size: 15px; }
+  .dlg .cb input { width: 22px; height: 22px; }
+  .dlg .knoepfe { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .dlg .zwei { display: flex; gap: 8px; } .dlg .zwei > div { flex: 1; }
+
+  .toast { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 60; font-size: 14px; }
+
+  /* ===== Bibliothek / Playlists ===== */
+  .liste h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--grau); margin: 20px 0 6px; }
+  .liste h2.gross { font-size: 22px; text-transform: none; letter-spacing: 0; color: #000; margin: 4px 0 12px; }
+  .song-item .nr { width: 28px; text-align: right; color: var(--grau); font-size: 14px; flex: none; }
+  .song-item .pl { display: inline-block; background: #EEF2F8; border-radius: 8px; padding: 0 6px; margin: 3px 4px 0 0; font-size: 11px; color: #2B4C7E; }
+  .griff { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #888; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+  .pl-zeile { background: #fff; transition: transform .15s ease; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .pl-zeile.zieht { position: relative; z-index: 5; transition: none; box-shadow: 0 6px 18px rgba(0,0,0,.22); border-radius: 8px; }
+  .dlg .scroll { max-height: 52vh; overflow-y: auto; border: 1px solid #e3e3e3; border-radius: 8px; padding: 2px 8px; margin-top: 8px; }
+  .dlg .scroll .cb { margin: 0; padding: 9px 0; border-bottom: 1px solid #f0f0f0; }
+
+  /* ===== Play-Ansicht ===== */
+  .play { position: fixed; inset: 0; z-index: 40; background: #fff; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
+  .play-flaeche { position: absolute; top: env(safe-area-inset-top); bottom: env(safe-area-inset-bottom); left: env(safe-area-inset-left); right: env(safe-area-inset-right);
+    padding: 8px; display: flex; justify-content: center; align-items: flex-start; overflow: hidden; }
+  .play-blatt { max-width: none !important; margin: 0 !important; padding: 0 !important; flex: none; }
+  .play-blatt > header { margin-bottom: 10px; }
+  .play-spalten { display: flex; gap: 28px; align-items: flex-start; }
+  .play-spalte { flex: none; }
+  .play-leiste { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; padding-top: calc(8px + env(safe-area-inset-top)); padding-left: calc(10px + var(--fk-links));
+    background: rgba(247,247,247,.97); border-bottom: 1px solid #ccc; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+  .play-leiste .titel { flex: 1; text-align: center; font-weight: bold; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .play-hinweis { position: absolute; right: calc(12px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 1;
+    background: rgba(43,76,126,.92); color: #fff; font-size: 15px; font-weight: bold; padding: 7px 14px; border-radius: 18px; pointer-events: none; }
+  .play-hinweis:empty { display: none; }
+  /* Kurzansicht (pro Song wählbar): nur Akkorde, Grundrhythmus als Muster A/B/C links */
+  .akkordmodus .name { width: var(--nw, 150px); }
+  .takt.kurz .akkord { height: var(--kh, 30px); line-height: var(--kh, 30px); font-size: var(--kfs, 17pt); position: relative; }
+  .takt.kurz .badge { position: absolute; right: 3px; bottom: 2px; font-size: 8pt; line-height: 11px; font-weight: bold; color: #fff; background: var(--akzent); border-radius: 6px; padding: 1px 4px; }
+  .takt.kurz .badge.sonder { background: #B03A2E; }
+  .pause-sym { height: 0.75em; width: 1.5em; vertical-align: middle; }
+  .wdh-klammer .z-letzte .takt.kurz:last-child .badge { right: 13px; }
+  .vstauch .muster-zelle .rsvg { height: var(--mh); width: auto; max-width: 100%; }
+  .spar > header { margin-bottom: 4px !important; padding-bottom: 3px; }
+  .spar h1 { font-size: 15pt; margin: 0; }
+  .spar .untertitel { font-size: 9pt; }
+  .spar .eckdaten small { display: none; }
+  .spar .teil { margin-bottom: 3px; }
+  .spar .fortsetzung { margin-top: -3px; }
+  .muster-zelle { margin-top: 3px; border: 1px dashed var(--rahmen); background: #fff; position: relative; padding-left: 14px; border-radius: 3px; }
+  .muster-zelle b { position: absolute; left: 2px; top: 50%; transform: translateY(-50%); font-size: 8pt; color: #fff; background: var(--akzent); border-radius: 6px; padding: 0 3px; }
+  .halb-ebene { position: absolute; inset: 0; padding: 8px; display: flex; justify-content: center; align-items: flex-start; background: #fff; }
+  .halb-linie { position: absolute; left: 0; right: 0; height: 0; border-top: 3px dashed var(--akzent); z-index: 3; }
+  .halb-linie span { position: absolute; right: 10px; top: -13px; background: var(--akzent); color: #fff; font-size: 12px; font-weight: bold; padding: 2px 8px; border-radius: 10px; }
+  .pedaltest { position: fixed; inset: 0; z-index: 45; background: #fff; touch-action: none; -webkit-user-select: none; user-select: none; overflow: hidden;
+    padding: 12px; padding-top: calc(12px + env(safe-area-inset-top)); }
+  .pt-kopf { padding-left: var(--fk-links); display: flex; align-items: center; justify-content: space-between; font-size: 20px; }
+  .pedaltest p { color: var(--grau); line-height: 1.4; max-width: 640px; }
+  .pt-log { font-family: Menlo, monospace; font-size: 15px; line-height: 1.6; border-top: 1px solid #ddd; padding-top: 6px; }
+  .pt-log div:first-child { font-weight: bold; color: var(--akzent); }
+  .tastenfang { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; font-size: 16px; z-index: -1; caret-color: transparent; }
+  #playMess { position: absolute; left: -30000px; top: 0; visibility: hidden; }
+
+  /* ===== Druck ===== */
+  @media print {
+    .no-print, .topbar, .editor, .teil-werkzeug, .takt-plus, .teil-plus, .toast, .dlg-hg { display: none !important; }
+    .blatt { padding: 0; max-width: none; }
+    .takt.gewaehlt { outline: none; }
+    .bearbeiten .takt.leer { border-color: transparent; }
+    .bearbeiten .takt.leer::after { content: none; }
+    .bearbeiten .name { width: 100px; }
+    body.mit-editor { padding-bottom: 0 !important; }
+  }
+
+  /* ===== SongMap: Querformat-Karte ===== */
+  @page { size: A4 landscape; margin: 10mm; }
+  .karte { position: relative; display: flex; gap: 14px; padding: 8px 12px 10px; padding-left: calc(12px + env(safe-area-inset-left)); padding-right: calc(12px + env(safe-area-inset-right)); }
+  .karte.fit { overflow: hidden; }
+  .k-kopf { position: absolute; left: 12px; right: 12px; top: 6px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1px solid #000; padding-bottom: 3px; }
+  .k-kopf b { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .k-kopf span { font-size: 12.5px; white-space: nowrap; }
+  .k-links { flex: 1; min-width: 0; position: relative; }
+  .fit .k-links { overflow: hidden; }
+  .k-innen { transform-origin: 0 0; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  .fit .k-innen { position: absolute; left: 0; top: 0; column-gap: 22px; }
+  .k-innen .name { width: 92px; }
+  .gruppe { break-inside: avoid; page-break-inside: avoid; padding-bottom: 7px; }
+  .gruppe .teil { margin-bottom: 0; }
+  .gruppe .fortsetzung { margin-top: 1px; }
+  .gruppe.markiert { outline: 3px solid var(--auswahl); outline-offset: 2px; border-radius: 3px; }
+  .k-rechts { width: 250px; flex: none; border-left: 2px solid #ccc; padding-left: 12px; }
+  .fit .k-rechts { overflow: hidden; }
+  .k-rechts h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--grau); }
+  .kacheln { display: flex; flex-direction: column; gap: 4px; }
+  .kachel { display: flex; align-items: center; gap: 8px; background: var(--farbe); border: 1px solid #999; border-radius: 6px; padding: 6px 10px; font-weight: bold; font-size: 17px; line-height: 1.2; cursor: pointer; }
+  .kachel .nr { width: 20px; flex: none; text-align: right; font-size: 13px; color: #666; font-weight: normal; }
+  .kachel .n { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .kachel .n small { display: block; font-size: 11.5px; font-weight: normal; color: var(--wdh); margin-top: 1px; }
+  .kachel .w { flex: none; font-size: 18px; color: var(--wdh); }
+  .kachel.gewaehlt { outline: 3px solid var(--auswahl); outline-offset: 1px; }
+  .ab-werkzeug { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 5px; }
+  .ab-werkzeug .btn { min-height: 34px; padding: 3px 9px; font-size: 13px; }
+  .ab-werkzeug .lbl { width: 100%; font-size: 12px; color: var(--grau); margin-top: 6px; }
+  .ab-werkzeug .chip { background: var(--farbe); }
+  .bearbeiten.karte { align-items: flex-start; padding-top: 10px; }
+  .bearbeiten .k-kopf { position: static; }
+  .bearbeiten .k-innen { width: 100%; max-width: 760px !important; }
+  .bearbeiten .k-rechts { position: sticky; top: var(--leiste-h, 60px); max-height: calc(100vh - var(--leiste-h, 60px) - 10px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .bearbeiten .gruppe { padding-bottom: 10px; }
+  .hochkant-hinweis { display: none; }
+  @media (orientation: portrait) { .fit + .hochkant-hinweis { display: block; position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); background: rgba(43,76,126,.92); color: #fff; padding: 6px 14px; border-radius: 16px; font-size: 13px; z-index: 5; pointer-events: none; } }
+  .play-flaeche .karte { padding: 40px 12px 8px; }
+  .im-play .k-kopf { left: calc(12px + var(--fk-links)); }
+  .im-play .k-rechts { padding-bottom: 44px; }
+</style>
+</head>
+<body>
+
+<div class="topbar" id="topbar"></div>
+<main id="ansicht"></main>
+<div class="editor hidden" id="editor"></div>
+<div class="play hidden" id="play"><div class="play-flaeche" id="playFlaeche"></div><div class="play-hinweis" id="playHinweis"></div><div class="play-leiste hidden" id="playLeiste"></div></div>
+<div class="pedaltest hidden" id="pedaltest"></div>
+<input id="tastenFang" class="tastenfang" type="text" readonly inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-hidden="true" tabindex="-1">
+<input type="file" id="datei" class="hidden" accept=".json,application/json" multiple>
+
+<script src="app1.js"></script>
+<script src="app2.js"></script>
+</body>
+</html>
