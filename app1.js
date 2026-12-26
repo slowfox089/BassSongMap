@@ -5,7 +5,7 @@
    Daten liegen lokal im Browser (localStorage). Sicherung per Export.
    ===================================================================== */
 
-const VERSION = '1.1 · 26.12.2026';   // bei jedem Update zusammen mit CACHE in sw.js erhöhen
+const VERSION = '1.2 · 26.12.2026';   // bei jedem Update zusammen mit CACHE in sw.js erhöhen
 const SPEICHER = 'bsm.songs.v1';
 const EINST = 'bsm.einst.v1';
 const LEADSHEET_SPEICHER = 'bla.songs.v1';   // Songs der Leadsheet-App (gleiche Adresse slowfox089.github.io)
@@ -631,20 +631,34 @@ function linksHTML(s, ed, W) {
 function einpassen(K, s) {
   if (!K) return;
   const box = K.querySelector('.k-links'), inn = K.querySelector('.k-innen');
-  const fuss = fussHTML(s), GAP = 22, MIN = 520, MAX = 1150, BH = box.clientWidth, HH = box.clientHeight;
-  const rhythmusW = BW => Math.max(96, (BW - 140) / 4 * 32 / 33);   // Rhythmus-Höhe bleibt ca. 33 px
-  const setze = (sp, BW) => { inn.innerHTML = linksHTML(s, false, rhythmusW(BW)) + fuss; inn.style.columnCount = sp; inn.style.width = (sp * BW + (sp - 1) * GAP) + 'px'; inn.style.transform = ''; };
+  // Bei mehreren Spalten stehen die Teil-Namen über dem Teil statt links daneben – das spart Breite
+  const fuss = fussHTML(s), GAP = 22, MAX = 1150, BH = box.clientWidth, HH = box.clientHeight;
+  const rand = sp => sp > 1 ? 8 : 140;                       // Breite neben den vier Takten (Name, Wdh.-Spalte)
+  const rhythmusW = (BW, sp) => Math.max(96, (BW - rand(sp)) / 4 * 32 / 33);   // Rhythmus-Höhe bleibt ca. 33 px
+  const setze = (sp, BW) => {
+    inn.classList.toggle('namen-oben', sp > 1);
+    inn.innerHTML = linksHTML(s, false, rhythmusW(BW, sp)) + fuss; inn.style.columnCount = sp;
+    inn.style.width = (sp * BW + (sp - 1) * GAP) + 'px'; inn.style.transform = '';
+  };
   let best = null;
   for (const sp of [1, 2, 3]) {
+    const MIN = sp > 1 ? 400 : 520;
     setze(sp, 640);
     let sc = Math.min(HH / inn.scrollHeight, 1.6);
     let BW = (BH / sc - (sp - 1) * GAP) / sp;
     if (BW < MIN) { BW = MIN; sc = Math.min(sc, BH / (sp * MIN + (sp - 1) * GAP)); }
     BW = Math.min(BW, MAX);
-    if (!best || sc > best.sc * 1.15) best = { sp, BW, sc };   // mehr Spalten nur, wenn es deutlich größer wird (sonst bleibt die Seite halb leer)
+    if (!best || sc > best.sc * 1.15) best = { sp, BW, sc };   // mehr Spalten nur, wenn es deutlich größer wird
   }
   setze(best.sp, best.BW);
-  const sc = Math.min(best.sc, HH / inn.scrollHeight, BH / inn.offsetWidth);
+  let sc = Math.min(best.sc, HH / inn.scrollHeight, BH / inn.offsetWidth);
+  // Spalten nach dem Umbruch unterschiedlich hoch? Breite anpassen, damit die Seite gefüllt wird
+  for (let k = 0; k < 3 && best.BW > (best.sp > 1 ? 400 : 520); k++) {
+    const BW2 = Math.max(best.sp > 1 ? 400 : 520, (BH / Math.min(HH / inn.scrollHeight, 1.6) - (best.sp - 1) * GAP) / best.sp);
+    if (BW2 >= best.BW - 2) break;
+    best.BW = BW2; setze(best.sp, best.BW);
+    sc = Math.min(1.6, HH / inn.scrollHeight, BH / inn.offsetWidth);
+  }
   inn.style.transform = `scale(${sc.toFixed(4)})`;
   const re = K.querySelector('.k-rechts'), kc = re.querySelector('.kacheln');
   let f = 1; kc.style.zoom = 1;
