@@ -34,6 +34,7 @@ Beim Übernehmen gilt:
 - Der Song wird automatisch so groß wie möglich eingepasst, bei vielen Zeilen in zwei Spalten.
 - Einen **Eintrag im Ablauf antippen** hebt den zugehörigen Teil links hervor. Nochmal tippen = aus.
 - Links stehen nur Akkorde und Rhythmus. **Wiederholungen** stehen rechts in der Liste: groß rechts für den ganzen Teil (z. B. „2x“), klein unter dem Namen für einzelne Takte eines Teils (z. B. „T. 1: 7x“). Im Bearbeiten-Modus sind die Wiederholungszeichen links weiter sichtbar.
+- Der **Zusatz** aus den Song-Daten (z. B. dein Multieffekt-Preset „077 Rock 80/80/100“) steht blau umrandet direkt hinter dem Songtitel – in der Ansicht und im Play-Modus.
 - „♪ Töne“ blendet die Notennamen über dem Rhythmus ein oder aus.
 
 ## Bearbeiten

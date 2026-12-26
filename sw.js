@@ -1,6 +1,6 @@
 // Offline-Cache für Bass SongMap.
 // Bei jedem Update CACHE-Nummer erhöhen (zusammen mit VERSION in index.html).
-const CACHE = 'bass-songmap-v1';
+const CACHE = 'bass-songmap-v2';
 const DATEIEN = ['./', './index.html', './app1.js', './app2.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
