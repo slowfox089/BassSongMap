@@ -5,7 +5,7 @@
    Daten liegen lokal im Browser (localStorage). Sicherung per Export.
    ===================================================================== */
 
-const VERSION = '1.4 · 27.12.2026';   // bei jedem Update zusammen mit CACHE in sw.js erhöhen
+const VERSION = '1.5 · 27.12.2026';   // bei jedem Update zusammen mit CACHE in sw.js erhöhen
 const SPEICHER = 'bsm.songs.v1';
 const EINST = 'bsm.einst.v1';
 const LEADSHEET_SPEICHER = 'bla.songs.v1';   // Songs der Leadsheet-App (gleiche Adresse slowfox089.github.io)
@@ -568,7 +568,7 @@ function kopfVon(s, id) {
 function ablaufBereinigen(s) {
   s.teile.forEach(p => { if (!p.id) p.id = uid(); });
   if (!Array.isArray(s.ablauf)) s.ablauf = gruppenKoepfe(s).map(g => ({ teil: g.kopf.id, wdh: '' }));
-  s.ablauf = s.ablauf.map(a => Object.assign({ teil: kopfVon(s, a.teil), wdh: a.wdh || '' }, a.pause ? { pause: true } : {})).filter(a => a.teil);
+  s.ablauf = s.ablauf.map(a => Object.assign({ teil: kopfVon(s, a.teil), wdh: a.wdh || '' }, a.pause ? { pause: true } : {}, a.name ? { name: a.name } : {})).filter(a => a.teil);
 }
 function teilName(s, id) {
   const p = s.teile.find(x => x.id === id); if (!p) return '?';
@@ -594,9 +594,12 @@ function karteHTML(s, ed, hoehe) {
     const p = s.teile.find(x => x.id === a.teil); if (!p) return '';
     const innen = innereWdh(s, a.teil);
     // Pause: an dieser Stelle spielt der Bass nicht – groß „PAUSE“, darunter klein der Teil (zur Orientierung)
-    const name = a.pause ? 'PAUSE' : teilName(s, a.teil);
-    const klein = a.pause ? [teilName(s, a.teil), innen].filter(Boolean).join(' · ') : innen;
-    return `<div class="kachel ${p.typ}${a.pause ? ' pause' : ''}${ed && abAuswahl === k ? ' gewaehlt' : ''}" data-ab="${k}"><span class="nr">${k + 1}</span><span class="n">${esc(name)}${klein ? `<small>${esc(klein)}</small>` : ''}</span>${a.wdh ? `<span class="w">${esc(a.wdh)}</span>` : ''}</div>`;
+    // Anzeige-Name: im Ablauf darf ein Teil anders heißen (z. B. Teil „A-TEIL“ erscheint als „VERSE“)
+    const anzeige = a.name || teilName(s, a.teil);
+    const name = a.pause ? 'PAUSE' : anzeige;
+    const info = [a.pause ? anzeige : '', a.name ? 'Teil: ' + teilName(s, a.teil) : ''].filter(Boolean).join(' · ');
+    const klein = [info ? `<i>${esc(info)}</i>` : '', innen ? esc(innen) : ''].filter(Boolean).join(' · ');
+    return `<div class="kachel ${p.typ}${a.pause ? ' pause' : ''}${ed && abAuswahl === k ? ' gewaehlt' : ''}" data-ab="${k}"><span class="nr">${k + 1}</span><span class="n">${esc(name)}${klein ? `<small>${klein}</small>` : ''}</span>${a.wdh ? `<span class="w">${esc(a.wdh)}</span>` : ''}</div>`;
   }).join('') || `<div style="color:#888;font-size:13px">Noch leer</div>`;
   const kopf = `<div class="k-kopf" ${ed ? 'data-b="songdaten" style="cursor:pointer"' : ''}><div class="k-titel"><b>${esc(s.titel || 'Ohne Titel')}</b>${s.untertitel ? `<span class="preset">${esc(s.untertitel)}</span>` : ''}</div><span>${esc([s.interpret, s.tonart ? 'Tonart: ' + s.tonart : '', (s.taktZ || 4) + '/' + (s.taktN || 4), s.bpm ? 'ca. ' + s.bpm + ' BPM' : ''].filter(Boolean).join('  |  '))}</span></div>`;
   let werkzeug = '';
@@ -605,10 +608,11 @@ function karteHTML(s, ed, hoehe) {
     werkzeug = `<div class="ab-werkzeug">
       ${sel ? `<button class="btn" data-abw="links" ${i ? '' : 'disabled'} title="nach vorne">◀</button>
         <button class="btn" data-abw="rechts" ${i < s.ablauf.length - 1 ? '' : 'disabled'} title="nach hinten">▶</button>
+        <button class="btn" data-abw="name" title="Anzeige-Name im Ablauf">Name</button>
         <button class="btn" data-abw="wdh">Wdh.</button>
         <button class="btn ${s.ablauf[i].pause ? 'an' : ''}" data-abw="pause" title="An dieser Stelle nicht spielen">Pause</button>
         <button class="btn" data-abw="teil">✎ Teil</button>
-        <button class="btn gefahr" data-abw="weg" title="Eintrag entfernen">✕</button>` : `<span class="lbl" style="margin-top:0">Eintrag antippen zum Verschieben, Wiederholen, Pausieren oder Entfernen.</span>`}
+        <button class="btn gefahr" data-abw="weg" title="Eintrag entfernen">✕</button>` : `<span class="lbl" style="margin-top:0">Eintrag antippen zum Verschieben, Umbenennen, Wiederholen, Pausieren oder Entfernen.</span>`}
       <span class="lbl">Teil anhängen${sel ? ' (hinter der Auswahl)' : ''}:</span>
       ${gruppen.map(g => `<button class="btn chip ${g.kopf.typ}" data-abw="neu" data-id="${g.kopf.id}">${esc(teilName(s, g.kopf.id))}</button>`).join('')}
     </div>`;
@@ -621,11 +625,22 @@ function karteHTML(s, ed, hoehe) {
     <div class="k-links">${ed ? kopf : ''}<div class="k-innen blatt">${links}${plus}${fussHTML(s)}</div></div>
     <div class="k-rechts"><h3>Ablauf</h3><div class="kacheln">${kacheln}</div>${werkzeug}</div></div>${ed ? '' : '<div class="hochkant-hinweis">Am besten im Querformat</div>'}`;
 }
+/* Teil ohne Noten (nur im Ablauf, z. B. Pause): links nur im Bearbeiten-Modus als schmale Zeile */
+function nurAblaufHTML(s, g) {
+  const pi = g.idx[0], p = s.teile[pi];
+  return `<div class="gruppe" data-g="${p.id}"><section class="teil ${p.typ} nur-ablauf"><div class="name">${esc(teilName(s, p.id))}
+      <div class="teil-werkzeug">
+        <button class="btn" data-b="teil" data-pi="${pi}" title="Teil bearbeiten">✎</button>
+        <button class="btn" data-b="hoch" data-pi="${pi}" ${pi ? '' : 'disabled'} title="nach oben">↑</button>
+        <button class="btn" data-b="runter" data-pi="${pi}" ${pi < s.teile.length - 1 ? '' : 'disabled'} title="nach unten">↓</button>
+        <button class="btn gefahr" data-b="teildel" data-pi="${pi}" title="Teil löschen">✕</button>
+      </div></div><div class="raster"><div class="nur-hinweis">Ohne Noten – steht nur im Ablauf</div></div></section></div>`;
+}
 function linksHTML(s, ed, W) {
   const G0 = G; if (!ed) G = Object.assign({}, G_KOMPAKT, W ? { W } : {});
   // Ansicht/Play: links nur Akkorde und Rhythmus – Wiederholungen stehen im Ablauf
   const teil = pi => ed ? s.teile[pi] : Object.assign({}, s.teile[pi], { wdh: '', klammer: false });
-  const h = gruppenKoepfe(s).map(g => `<div class="gruppe${!ed && markiert === g.kopf.id ? ' markiert' : ''}" data-g="${g.kopf.id}">${g.idx.map(pi => teilHTML(s, teil(pi), pi, ed)).join('')}</div>`).join('');
+  const h = gruppenKoepfe(s).map(g => g.kopf.nurAblauf ? (ed ? nurAblaufHTML(s, g) : '') : `<div class="gruppe${!ed && markiert === g.kopf.id ? ' markiert' : ''}" data-g="${g.kopf.id}">${g.idx.map(pi => teilHTML(s, teil(pi), pi, ed)).join('')}</div>`).join('');
   G = G0;
   return h;
 }
@@ -710,6 +725,7 @@ function ablaufAktion(a, id) {
   if (a === 'links' && i > 0) return aendern(() => { const x = s.ablauf.splice(i, 1)[0]; s.ablauf.splice(i - 1, 0, x); abAuswahl = i - 1; });
   if (a === 'rechts' && i < s.ablauf.length - 1) return aendern(() => { const x = s.ablauf.splice(i, 1)[0]; s.ablauf.splice(i + 1, 0, x); abAuswahl = i + 1; });
   if (a === 'weg') return aendern(() => { s.ablauf.splice(i, 1); abAuswahl = null; });
+  if (a === 'name') return formular('Anzeige-Name im Ablauf', [{ k: 'name', l: `Name für diesen Eintrag (leer = Name des Teils „${teilName(s, s.ablauf[i].teil)}“)`, v: s.ablauf[i].name || '', ph: 'z. B. VERSE 2' }], w => aendern(() => { const n = w.name.trim(); if (n) s.ablauf[i].name = n; else delete s.ablauf[i].name; }));
   if (a === 'pause') return aendern(() => { if (s.ablauf[i].pause) delete s.ablauf[i].pause; else s.ablauf[i].pause = true; });
   if (a === 'wdh') return formular('Wiederholung im Ablauf', [{ k: 'wdh', l: 'z. B. 2x (leer = keine)', v: s.ablauf[i].wdh || '' }], w => aendern(() => { s.ablauf[i].wdh = w.wdh.trim(); }));
   if (a === 'teil') { const pi = s.teile.findIndex(p => p.id === s.ablauf[i].teil); if (pi >= 0) teilDialog(pi); }
