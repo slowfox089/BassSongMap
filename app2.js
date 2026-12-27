@@ -248,7 +248,8 @@ function teilDialog(pi) {
   const p = neu ? { id: uid(), typ: 'strophe', name: '', hinweis: '', hinweisRot: false, wdh: '', klammer: false, fortsetzung: false, takte: [] } : s.teile[pi];
   const felder = [
     { k: 'typ', l: 'Art (Farbe)', t: 'select', v: p.typ, o: TEILTYPEN },
-    { k: 'name', l: 'Name (darf leer bleiben, z. B. bei einer Fortsetzung)', v: p.name, ph: 'z. B. STROPHE 1' },
+    { k: 'name', l: 'Name (darf leer bleiben, z. B. bei einer Fortsetzung)', v: p.name, ph: 'z. B. VERSE oder A-TEIL' },
+    { k: 'nurAblauf', l: 'Ohne Noten – nur im Ablauf (z. B. Pause, Gitarrensolo), links nicht angezeigt', t: 'cb', v: !!p.nurAblauf },
     { k: 'hinweis', l: 'Hinweis (klein unter dem Namen)', v: p.hinweis || '' },
     { k: 'hinweisRot', l: 'Hinweis rot (unsicher)', t: 'cb', v: p.hinweisRot },
     { k: 'wdh', l: 'Wiederholung (z. B. 2x, leer = keine)', v: p.wdh || '' },
@@ -260,8 +261,9 @@ function teilDialog(pi) {
     p.typ = w.typ;
     // Leerer Name ist erlaubt; nur ein neuer, eigenständiger Teil bekommt automatisch den Namen seiner Art
     p.name = w.name.trim() || (neu && !w.fortsetzung ? (TEILTYPEN.find(x => x[0] === w.typ)[1]).toUpperCase() : '');
-    p.hinweis = w.hinweis.trim(); p.hinweisRot = w.hinweisRot; p.wdh = w.wdh.trim(); p.klammer = w.klammer; p.fortsetzung = w.fortsetzung;
-    if (neu) { const n = Math.max(1, Math.min(64, +w.anzahl || 4)); for (let i = 0; i < n; i++) p.takte.push(neuerTakt()); s.teile.push(p); if (!p.fortsetzung) (s.ablauf || (s.ablauf = [])).push({ teil: p.id, wdh: '' }); }
+    p.hinweis = w.hinweis.trim(); p.hinweisRot = w.hinweisRot; p.wdh = w.wdh.trim(); p.klammer = w.klammer; p.fortsetzung = w.fortsetzung && !w.nurAblauf;
+    if (w.nurAblauf) p.nurAblauf = true; else { delete p.nurAblauf; if (!neu && !p.takte.length) for (let i = 0; i < 4; i++) p.takte.push(neuerTakt()); }
+    if (neu) { const n = p.nurAblauf ? 0 : Math.max(1, Math.min(64, +w.anzahl || 4)); for (let i = 0; i < n; i++) p.takte.push(neuerTakt()); s.teile.push(p); if (!p.fortsetzung) (s.ablauf || (s.ablauf = [])).push({ teil: p.id, wdh: '' }); }
     ablaufBereinigen(s);
   }));
 }
