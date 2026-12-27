@@ -43,10 +43,12 @@ Beim Übernehmen gilt:
 
 - **Teile (links):** Wie in der Leadsheet-App: Takt antippen → Takt-Editor (Akkord, Noten, Pausen, Techniken, Töne). Mit ✎ ↑ ↓ ⧉ ×2 ½ ✕ wird ein Teil bearbeitet, verschoben, dupliziert usw.
   - „＋ Teil hinzufügen“ legt einen neuen Teil an. Er wird automatisch hinten an den Ablauf angehängt.
+  - **Teil ohne Noten:** Im Teil-Dialog „Ohne Noten – nur im Ablauf“ ankreuzen (z. B. für eine Pause oder ein Gitarrensolo). Der Teil steht dann nur rechts im Ablauf und braucht links keinen Platz. Im Bearbeiten-Modus erscheint er links als schmale Zeile, damit du ihn bearbeiten oder löschen kannst.
   - „Fortsetzung des vorigen Teils“ (im Teil-Dialog) hängt Zeilen an den Teil davor, z. B. für einen Abschnitt mit eigener Wiederholung. Im Ablauf zählt das zusammen als **ein** Teil.
 - **Ablauf (rechts):**
   - Unten die Knöpfe mit den Teil-Namen tippen → Teil wird angehängt (oder hinter dem ausgewählten Eintrag eingefügt).
   - Einen Eintrag antippen = auswählen. Dann: ◀ ▶ verschieben, „Wdh.“ (z. B. 2x), „Pause“, „✎ Teil“ öffnet den Teil, ✕ entfernt den Eintrag.
+  - **Name:** Gibt einem Eintrag einen eigenen Anzeige-Namen. So kann ein Teil z. B. „A-TEIL“ heißen und im Ablauf als „VERSE“ erscheinen. Darunter steht klein „Teil: A-TEIL“. Leer lassen = Name des Teils.
   - **Pause:** Markiert einen Eintrag, bei dem du nicht spielst (z. B. Verse 2), obwohl im Teil Noten stehen. In der Liste steht dann groß „PAUSE“ (grau gestreift), darunter klein der Teil und ggf. die Wiederholungen. Nochmal „Pause“ tippen hebt es wieder auf.
 - ↶ macht den letzten Schritt rückgängig. „Song-Daten“ ändert Titel, Interpret, Tonart, Takt, BPM.
 
