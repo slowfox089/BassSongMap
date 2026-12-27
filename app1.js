@@ -5,7 +5,7 @@
    Daten liegen lokal im Browser (localStorage). Sicherung per Export.
    ===================================================================== */
 
-const VERSION = '1.3 · 26.12.2026';   // bei jedem Update zusammen mit CACHE in sw.js erhöhen
+const VERSION = '1.4 · 27.12.2026';   // bei jedem Update zusammen mit CACHE in sw.js erhöhen
 const SPEICHER = 'bsm.songs.v1';
 const EINST = 'bsm.einst.v1';
 const LEADSHEET_SPEICHER = 'bla.songs.v1';   // Songs der Leadsheet-App (gleiche Adresse slowfox089.github.io)
@@ -568,7 +568,7 @@ function kopfVon(s, id) {
 function ablaufBereinigen(s) {
   s.teile.forEach(p => { if (!p.id) p.id = uid(); });
   if (!Array.isArray(s.ablauf)) s.ablauf = gruppenKoepfe(s).map(g => ({ teil: g.kopf.id, wdh: '' }));
-  s.ablauf = s.ablauf.map(a => ({ teil: kopfVon(s, a.teil), wdh: a.wdh || '' })).filter(a => a.teil);
+  s.ablauf = s.ablauf.map(a => Object.assign({ teil: kopfVon(s, a.teil), wdh: a.wdh || '' }, a.pause ? { pause: true } : {})).filter(a => a.teil);
 }
 function teilName(s, id) {
   const p = s.teile.find(x => x.id === id); if (!p) return '?';
@@ -593,7 +593,10 @@ function karteHTML(s, ed, hoehe) {
   const kacheln = s.ablauf.map((a, k) => {
     const p = s.teile.find(x => x.id === a.teil); if (!p) return '';
     const innen = innereWdh(s, a.teil);
-    return `<div class="kachel ${p.typ}${ed && abAuswahl === k ? ' gewaehlt' : ''}" data-ab="${k}"><span class="nr">${k + 1}</span><span class="n">${esc(teilName(s, a.teil))}${innen ? `<small>${esc(innen)}</small>` : ''}</span>${a.wdh ? `<span class="w">${esc(a.wdh)}</span>` : ''}</div>`;
+    // Pause: an dieser Stelle spielt der Bass nicht – groß „PAUSE“, darunter klein der Teil (zur Orientierung)
+    const name = a.pause ? 'PAUSE' : teilName(s, a.teil);
+    const klein = a.pause ? [teilName(s, a.teil), innen].filter(Boolean).join(' · ') : innen;
+    return `<div class="kachel ${p.typ}${a.pause ? ' pause' : ''}${ed && abAuswahl === k ? ' gewaehlt' : ''}" data-ab="${k}"><span class="nr">${k + 1}</span><span class="n">${esc(name)}${klein ? `<small>${esc(klein)}</small>` : ''}</span>${a.wdh ? `<span class="w">${esc(a.wdh)}</span>` : ''}</div>`;
   }).join('') || `<div style="color:#888;font-size:13px">Noch leer</div>`;
   const kopf = `<div class="k-kopf" ${ed ? 'data-b="songdaten" style="cursor:pointer"' : ''}><div class="k-titel"><b>${esc(s.titel || 'Ohne Titel')}</b>${s.untertitel ? `<span class="preset">${esc(s.untertitel)}</span>` : ''}</div><span>${esc([s.interpret, s.tonart ? 'Tonart: ' + s.tonart : '', (s.taktZ || 4) + '/' + (s.taktN || 4), s.bpm ? 'ca. ' + s.bpm + ' BPM' : ''].filter(Boolean).join('  |  '))}</span></div>`;
   let werkzeug = '';
@@ -603,8 +606,9 @@ function karteHTML(s, ed, hoehe) {
       ${sel ? `<button class="btn" data-abw="links" ${i ? '' : 'disabled'} title="nach vorne">◀</button>
         <button class="btn" data-abw="rechts" ${i < s.ablauf.length - 1 ? '' : 'disabled'} title="nach hinten">▶</button>
         <button class="btn" data-abw="wdh">Wdh.</button>
+        <button class="btn ${s.ablauf[i].pause ? 'an' : ''}" data-abw="pause" title="An dieser Stelle nicht spielen">Pause</button>
         <button class="btn" data-abw="teil">✎ Teil</button>
-        <button class="btn gefahr" data-abw="weg" title="Eintrag entfernen">✕</button>` : `<span class="lbl" style="margin-top:0">Eintrag antippen zum Verschieben, Wiederholen oder Entfernen.</span>`}
+        <button class="btn gefahr" data-abw="weg" title="Eintrag entfernen">✕</button>` : `<span class="lbl" style="margin-top:0">Eintrag antippen zum Verschieben, Wiederholen, Pausieren oder Entfernen.</span>`}
       <span class="lbl">Teil anhängen${sel ? ' (hinter der Auswahl)' : ''}:</span>
       ${gruppen.map(g => `<button class="btn chip ${g.kopf.typ}" data-abw="neu" data-id="${g.kopf.id}">${esc(teilName(s, g.kopf.id))}</button>`).join('')}
     </div>`;
@@ -706,6 +710,7 @@ function ablaufAktion(a, id) {
   if (a === 'links' && i > 0) return aendern(() => { const x = s.ablauf.splice(i, 1)[0]; s.ablauf.splice(i - 1, 0, x); abAuswahl = i - 1; });
   if (a === 'rechts' && i < s.ablauf.length - 1) return aendern(() => { const x = s.ablauf.splice(i, 1)[0]; s.ablauf.splice(i + 1, 0, x); abAuswahl = i + 1; });
   if (a === 'weg') return aendern(() => { s.ablauf.splice(i, 1); abAuswahl = null; });
+  if (a === 'pause') return aendern(() => { if (s.ablauf[i].pause) delete s.ablauf[i].pause; else s.ablauf[i].pause = true; });
   if (a === 'wdh') return formular('Wiederholung im Ablauf', [{ k: 'wdh', l: 'z. B. 2x (leer = keine)', v: s.ablauf[i].wdh || '' }], w => aendern(() => { s.ablauf[i].wdh = w.wdh.trim(); }));
   if (a === 'teil') { const pi = s.teile.findIndex(p => p.id === s.ablauf[i].teil); if (pi >= 0) teilDialog(pi); }
 }
