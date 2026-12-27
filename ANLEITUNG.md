@@ -46,7 +46,8 @@ Beim Übernehmen gilt:
   - „Fortsetzung des vorigen Teils“ (im Teil-Dialog) hängt Zeilen an den Teil davor, z. B. für einen Abschnitt mit eigener Wiederholung. Im Ablauf zählt das zusammen als **ein** Teil.
 - **Ablauf (rechts):**
   - Unten die Knöpfe mit den Teil-Namen tippen → Teil wird angehängt (oder hinter dem ausgewählten Eintrag eingefügt).
-  - Einen Eintrag antippen = auswählen. Dann: ◀ ▶ verschieben, „Wdh.“ (z. B. 2x), „✎ Teil“ öffnet den Teil, ✕ entfernt den Eintrag.
+  - Einen Eintrag antippen = auswählen. Dann: ◀ ▶ verschieben, „Wdh.“ (z. B. 2x), „Pause“, „✎ Teil“ öffnet den Teil, ✕ entfernt den Eintrag.
+  - **Pause:** Markiert einen Eintrag, bei dem du nicht spielst (z. B. Verse 2), obwohl im Teil Noten stehen. In der Liste steht dann groß „PAUSE“ (grau gestreift), darunter klein der Teil und ggf. die Wiederholungen. Nochmal „Pause“ tippen hebt es wieder auf.
 - ↶ macht den letzten Schritt rückgängig. „Song-Daten“ ändert Titel, Interpret, Tonart, Takt, BPM.
 
 ## Playlists und Play
